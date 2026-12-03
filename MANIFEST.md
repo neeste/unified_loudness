@@ -13,4 +13,4 @@
 Variant scripts that need the window-mean profiles use scripts/id/id_profiles.m and id_profiles4.m first; the
 adaptation variants use scripts/am/ad_variants.m with cache_part.m (no vset).
 
-| Table S2 bootstrap CIs (ID, AM) | scripts/id/id_prof_ps2.m (9 grid profiles), scripts/bootstrap/boot_id.py, scripts/bootstrap/boot_am.py | bootstrap/id_boot.json, bootstrap/am_boot.json (copies in results/bootstrap/) |
+| Table S2 bootstrap CIs (ID, AM) | scripts/id/id_prof_ps2.m (frozen A_sat, w profile), scripts/bootstrap/boot_id.py, scripts/bootstrap/boot_am.py | bootstrap/id_boot.json, bootstrap/am_boot.json (copies in results/bootstrap/) |

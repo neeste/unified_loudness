@@ -1,10 +1,12 @@
 """Bootstrap CIs for the intensity-discrimination parameters (c, Tm, kF, kV, Asat, w).
 Resamples the data points within each study (Houtsma tone+noise, Florentine, Viemeister) with replacement,
 refits c, Tm, kF, kV at each of the 9 Asat x w grid profiles, and keeps the best profile.
-usage: python3 boot_id.py <dir with ps_a*_w*.mat> <B> <out.json>"""
+usage: python3 boot_id.py <dir with ps_a*_w*.mat> <B> <out.json> [profile glob]
+With the glob ps_a1.0083_w0.005.mat (Table S2), A_sat and w are fixed and only c, T_m, kF, kV are refitted."""
 import sys, glob, re, json, numpy as np, scipy.io as sio
 from scipy.optimize import minimize
 D, B, out = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+PAT = sys.argv[4] if len(sys.argv) > 4 else 'ps_a*_w*.mat'   # 'ps_a1.0083_w0.005.mat' fixes Asat and w at the frozen values
 Hl = np.array([20,30,40,50,60,70.]); Ht = np.array([1.10,1.20,1.10,.80,.60,.50]); Hn = np.array([.75,.60,.60,.60,.75,.80])
 VS = {'quiet': 0.89, 'LP': 0.93, 'HP': 1.01}
 def info(O):
@@ -15,7 +17,7 @@ def info(O):
         S = (np.log(y[:, :, 1, :]) - np.log(y[:, :, 0, :])) / R.h; out = out + np.mean(np.sum(S**2 * y[:, :, 0, :], 0), -1)
     return out
 P = []
-for f in sorted(glob.glob(D + '/ps_a*_w*.mat')):
+for f in sorted(glob.glob(D + '/' + PAT)):
     a, w = map(float, re.findall(r'ps_a([\d.]+)_w([\d.]+)\.mat', f)[0])
     R = sio.loadmat(f, squeeze_me=True, struct_as_record=False)['R']
     fd = np.atleast_1d(R.fl_dur).astype(float); fL = np.atleast_1d(R.fl_L)
@@ -53,6 +55,6 @@ for b in range(B):
 S = np.array(S); names = ['c', 'Tm', 'kF', 'kV', 'Asat', 'w']
 ci = {n: [float(v) for v in np.percentile(S[:, i], [2.5, 50, 97.5])] for i, n in enumerate(names)}
 grid = {f"{a:g},{w:g}": int(np.sum((S[:, 4] == a) & (S[:, 5] == w))) for a, w in sorted({(p['a'], p['w']) for p in P})}
-json.dump(dict(B=B, seed=20261203, estimate=est, ci95=ci, grid_counts=grid, samples=S.tolist()), open(out, 'w'), indent=1)
+json.dump(dict(B=B, seed=20261203, estimate=est, ci95=ci, grid_counts=grid, cTm_ci95=[float(v) for v in np.percentile(S[:, 0]*S[:, 1], [2.5, 50, 97.5])], corr_log_c_Tm=float(np.corrcoef(np.log(S[:, 0]), np.log(S[:, 1]))[0, 1])), open(out, 'w'), indent=1)
 for n in names: print(n, est[n], ci[n])
 print(grid)
