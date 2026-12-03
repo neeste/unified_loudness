@@ -1,0 +1,16 @@
+here = '/tmp/ul'; addpath(fullfile(here, 'src')); addpath(fullfile(here, 'unified')); addpath('/tmp/work/dn'); addpath('/tmp/work/nea');
+J = jsondecode(fileread(fullfile(here, 'reference', 'v14_250Hz_4kHz_benchmark.json')));
+emp = ul_load_empirical_data(fullfile(here, 'data', 'SuppPub2.xlsx'));
+ph = load(fullfile(here, 'data', 'noise_phases_numpy.mat'));
+peri = ul_build_gammatone_envelopes(emp.freqs_all(1:8), emp.leib_bw, struct('phases', ph, 'verbose', false));
+C = ul_setup_context(peri, emp);
+pt = ul_unpack_p13(J.periph13_250Hz_4kHz.params(:).', C.cfs, C.u_clamp8);
+tic; X = dn_cache(C, pt, uni_params('tau0', 0.005), 8); fprintf('cache %.0f s\n', toc); fflush(stdout);
+tic; [pr, lb] = dn_predict(C, X, [2.066 3.75 log10(4.14)], mode); fprintf('one eval %.1f s\n', toc); fflush(stdout);
+[~, e0] = ul_score_preds(pr, C.TARGETS_8, C.ALL_K); fprintf('%s at published M2c params: RMSE %.2f\n', mode, e0); fflush(stdout);
+f = @(q) dn_predict(C, X, q, mode);
+q = ul_differential_evolution(@(q) ul_obj_cond_rmse(f(q), C.TARGETS_8, C.ALL_K), [1 3; 1.5 40; -2 3], struct('seed', 42));
+[pr, lb] = f(q); [~, e, pc] = ul_score_preds(pr, C.TARGETS_8, C.ALL_K);
+fprintf('%s | p %.3f sigma %.2f s0 %.3g | RMSE %.2f Leib0 %.2f | %s\n', mode, q(1), q(2), 10^q(3), e, sqrt(mean((lb - C.LEIB_DDB).^2)), sprintf('%5.2f ', cellfun(@(k) pc.(k).rmse, C.ALL_K)));
+res = struct('targets', C.TARGETS_8, 'L', C.L_EVAL, 'leib_data', C.LEIB_DDB, 'runs', {{struct('cfg', {{'mode', mode, 'p', q(1), 'sigma', q(2), 's0', 10^q(3)}}, 'q', q, 'w0', 0, 'rmse', e, 'pred', pr, 'leib', lb)}});
+fid = fopen(sprintf('/tmp/work/dn_%s.json', mode), 'w'); fprintf(fid, '%s', jsonencode(res)); fclose(fid);
