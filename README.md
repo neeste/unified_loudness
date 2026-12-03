@@ -36,7 +36,7 @@ Rendering (needs PLT; see scripts/figures/README.md):
 A clean copy reproduced the frozen intensity-discrimination fit (Houtsma 0.10, Florentine 0.52, Viemeister 0.34 dB),
 the thresholds in quiet (2.10 dB SPL at 1 kHz), the loudness-duration result (Buus 4.39, Florentine 2.81 dB, identical file), the AM fit on existing caches (2.71, 4.1, 3.5, 3.5 dB) and the pltfiles for Figs. 2, 5 and 7 byte for byte. The AM cache script and the loudness DE fits were started but not rerun to completion (about 12 h and 1.5 h).
 
-Bootstrap CIs (Table S2): `scripts/bootstrap/boot_id.py` (B = 1000, A_sat and w fixed, 16 s) and `boot_am.py` (B = 2000, seconds) reproduce `results/bootstrap/*.json` from the same seed.
+Bootstrap CIs (Table S2): `scripts/bootstrap/boot_id.py` (B = 1000, A_sat, w and T_m fixed, 15 s) and `boot_am.py` (B = 2000, seconds) reproduce `results/bootstrap/*.json` from the same seed.
 
 ## Data not included
 These files are needed by the scripts but are not in this repository. Place them at the paths shown before running.
