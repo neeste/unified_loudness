@@ -40,8 +40,6 @@ Bootstrap CIs (Table S2): `scripts/bootstrap/boot_id.py` (B = 1000, 2.2 min) and
 
 ## Data not included
 These files are needed by the scripts but are not in this repository. Place them at the paths shown before running.
-- `model/data/SuppPub2.xlsx`: categorical loudness scaling and Leibold et al. (2007) data, from the Supplementary
-  Material of Shen and Neely (2025). [Authors: give the journal link, or say how to request the file.]
 - `model/data/noise_phases_numpy.mat`: frozen noise phases; regenerate with `python3 model/tools/export_noise_phases.py`.
 - `model/results/` and `model/reference/`: earlier-version results and the v14 periphery benchmark, used by some
   scripts (for example `scripts/am/am_fit_frozen.m` reads `model/results/v2_step2_jnd.json`). Available from the authors.

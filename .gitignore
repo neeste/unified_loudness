@@ -4,7 +4,6 @@
 *.log
 work/
 # Not distributed in this repository (see README, "Data not included")
-model/data/SuppPub2.xlsx
 model/data/noise_phases_numpy.mat
 model/results/
 model/reference/
