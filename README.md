@@ -42,7 +42,7 @@ Bootstrap CIs (Table S2): `scripts/bootstrap/boot_id.py` (B = 1000, 2.2 min) and
 These files are needed by the scripts but are not in this repository. Place them at the paths shown before running.
 - `model/data/noise_phases_numpy.mat`: frozen noise phases; regenerate with `python3 model/tools/export_noise_phases.py`.
 - `model/results/` and `model/reference/`: earlier-version results and the v14 periphery benchmark, used by some
-  scripts (for example `scripts/am/am_fit_frozen.m` reads `model/results/v2_step2_jnd.json`). Available from the authors.
+  scripts (`model/results/v2_step2_jnd.json`, read by the AM fit scripts, is included). Available from the authors.
 
 ## License and citation
 The code is released under the MIT License (see LICENSE). Cite the article (Shen and Neely, in preparation) and this repository.

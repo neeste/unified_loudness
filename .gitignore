@@ -5,5 +5,6 @@
 work/
 # Not distributed in this repository (see README, "Data not included")
 model/data/noise_phases_numpy.mat
-model/results/
+model/results/*
+!model/results/v2_step2_jnd.json
 model/reference/
