@@ -60,8 +60,8 @@ digits or to 1e-13, and the pltfiles for Figs. 1 and 4 were byte-identical.
 ## Data not included
 These files are needed by the scripts but are not in this repository. Place them at the paths shown before running.
 - `model/data/noise_phases_numpy.mat`: frozen noise phases; regenerate with `python3 model/tools/export_noise_phases.py`.
-- `model/results/` and `model/reference/`: earlier-version results and the v14 periphery benchmark, used by some
-  scripts (`model/results/v2_step2_jnd.json`, read by the AM fit scripts, is included). Available from the authors.
+- `model/results/`: earlier-version results, used by some of the development scripts in `model/`
+  (`model/results/v2_step2_jnd.json`, read by the AM fit scripts, is included). Available from the authors.
 
 ## License and citation
 The code is released under the MIT License (see LICENSE). Cite the article (Shen and Neely, in preparation) and this repository.
