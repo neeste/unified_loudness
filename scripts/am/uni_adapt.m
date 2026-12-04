@@ -41,7 +41,7 @@ switch P.ad_type
         % fiber groups (high-SR x1 = s/(1+s/Asat), low-SR x2 = w s), each through Eq. 3 DN with its own
         % group's pool and one s0; P.ad_dng = [p sigma log10 s0 Asat w]; P.ad_grp 0 = y1 + y2, 1 = y1, 2 = y2
         q = P.ad_dng; z = linspace(ul_hz2erbrate(100), ul_hz2erbrate(10000), 60); dz = z(2) - z(1); zd = abs(z(:) - z(:).');
-        sp = max(s, 0).'; y = 0;
+        sp = max(s, 0).'; if numel(q) > 5, sp = sp + q(6); end; y = 0;   % q(6): spontaneous rate r (frozen ID read-out)
         if P.ad_grp ~= 2, y = y + dn_stage(sp ./ (1 + sp / q(4)), dz, zd, q(1), q(2), q(3)); end
         if P.ad_grp ~= 1, y = y + dn_stage(q(5) * sp, dz, zd, q(1), q(2), q(3)); end
         y = y.';

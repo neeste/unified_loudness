@@ -2,7 +2,7 @@
 % vv = variant indices whose features are concatenated (DC features first). Poisson DC noise var(ln y) = 1/(c T_eff y).
 here = ul_root(); V = uni_v2_setup(here);
 S2 = jsondecode(fileread(fullfile(here, 'results', 'v2_step2_jnd.json'))); s0 = S2(strcmp({S2.rule}, 'profile log')).k;
-cdirf = [ul_work() '/cache_dng'];; if ~exist('tagf', 'var'), tagf = ''; end
+if ~exist('cdirf', 'var'), cdirf = [ul_work() '/cache_dng']; end; if ~exist('tagf', 'var'), tagf = ''; end
 L = @(p) load(sprintf('%s/%s.mat', cdirf, p));
 pk = @(C) cellfun(@(x) x(vv), C, 'UniformOutput', false); v = vv(1);
 A = L('step3'); C3 = struct('Sref', {A.O.Sref(vv)}, 'St', {pk(A.O.St)}, 'mdb', A.O.mdb); lab = strjoin(A.O.lab(vv), '+');
@@ -10,7 +10,7 @@ B = L('step4_1'); C4.Sref = cell(1, 3); C4.St = cell(3, 8, numel(B.O.mdb)); C4.m
 for ib = 1:3, B = L(sprintf('step4_%d', ib)); C4.Sref{ib} = B.O.Sref(vv); C4.St(ib, :, :) = reshape(pk(B.O.St), [1 size(B.O.St)]); end
 B = L('step5'); C5 = struct('Su', {B.O.Su(vv)}, 'Sm', {B.O.Sm(vv)}, 'Stu', {pk(B.O.Stu)}, 'Stm', {pk(B.O.Stm)}, 'mdb', B.O.mdb);
 D3 = V.D.viemeister; D4 = V.D.dau97a_nb; D5 = V.D.dau97a_fig9; J = size(C3.Sref{1}.Aseg, 3); fms = 4 * 2 .^ (0:J-1); ndc = 60 * numel(vv);
-pp = [412.8012 0.1027 3.655 0.0214];   % dng1 ID fit (c, Tm, Asat, w)
+if ~exist('pp', 'var'), pp = [412.8012 0.1027 3.655 0.0214]; end   % ID fit (c, Tm, Asat, w); dng1 by default, pass the frozen values for vset_dngf
 N3 = s2g(C3.Sref, 0.5, pp(1:2)); N4 = cellfun(@(S) s2g(S, 0.6, pp(1:2)), C4.Sref, 'UniformOutput', false);
 N5u = s2g(C5.Su, 0.36, pp(1:2)); N5m = s2g(C5.Sm, 0.36, pp(1:2));
 cg = [2 4 8]; Aig = [1e-3 3e-3 1e-2 3e-2 0.1]; smg = exp(linspace(log(0.01), log(3), 18));

@@ -1,9 +1,13 @@
 #!/bin/bash
 # Reproduce all numbers and figures of the paper from the frozen model. Run from the repository root.
-# Requires GNU Octave (or MATLAB: replace "octave-cli -q --eval" with "matlab -batch"), Python 3 with NumPy and SciPy,
-# and PLT 5.16 for rendering. Approximate single-core times are given per step; steps 4 and 5 can run in parallel.
+# Requires GNU Octave or MATLAB (octave-cli is used if found, otherwise matlab), Python 3 with NumPy and SciPy,
+# and PLT 5.16 for rendering. Approximate single-core times are given per step; the parts of step 4 are independent.
+# scripts/run_parallel.sh runs the same jobs (plus the AM-after-DN test) in parallel.
 set -e; cd "$(dirname "$0")"; export UL_WORK="${UL_WORK:-$PWD/work}"; mkdir -p "$UL_WORK"
-O() { octave-cli -q --eval "addpath('$PWD/scripts'); ul_setup_paths(); $1"; }
+if command -v octave-cli >/dev/null; then ENG=octave; elif command -v matlab >/dev/null; then ENG=matlab; else echo "need octave-cli or matlab"; exit 1; fi
+RM=${PWD//\'/\'\'}   # single quotes doubled for the MATLAB/Octave string (plain assignment: bash 3.2 keeps \ in "${x//...}")
+O() { if [ $ENG = octave ]; then octave-cli -q --eval "addpath('$RM/scripts'); ul_setup_paths(); $1"
+      else matlab -singleCompThread -batch "addpath('$RM/scripts'); ul_setup_paths(); $1"; fi; }
 # 1. Loudness (Figs. 2 and 3, Table II): DN per sample, DN on time-averaged rate, NEA. About 1.5 h.
 O "mode = 'inst'; run('scripts/loudness/dn_run.m')"
 O "mode = 'avg'; run('scripts/loudness/dn_run.m')"
