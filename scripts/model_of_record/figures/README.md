@@ -1,4 +1,4 @@
-# Draft 12 figures (PLT), model of record
+# Draft 13 figures (PLT), model of record
 
 Render on the Mac (PLT 5.16) in a scratch folder:
 
@@ -6,6 +6,16 @@ Render on the Mac (PLT 5.16) in a scratch folder:
     for f in fig1_model fig2_cls fig3_mbld fig4_duration fig5_id fig6_am_train fig7_am_heldout fig8_mechanism figS1_cls_freq; do
       plt -m8 $f.plt | python3 tools/crop_svg.py /dev/stdin $f.svg && python3 tools/svg_to_pdf.py $f.svg $f pt=11; done
     cat plt.log
+
+Draft 13, after STN's measurements of the Draft 12 renders:
+- PLT scales weight and symbol size with the mean frame side: printed pt = 0.194 x pltlwt x (xlen + ylen)/2
+  (fits all nine figures within 1%). lwt_for, axlwt_for and sym_for use that rule (PT_PER 0.194).
+- Frames print 1.5 times as heavy as lines of equal nominal weight, so axlwt = pltlwt/1.5: frames and curves
+  both 0.75 pt (LINE_PT). Set AX_FACTOR or call axlwt_for with another pt for heavier frames.
+- Fig. 3(b) zero line 0.55 pt. Symbols: symsiz 1.0 at a 2.1-in mean side (Figs. 3 to 5), scaled for the rest.
+- Fig. 8: bottom y label of each panel blank (it met the 0.1-kHz label); Fig. 5(c) the same for its y "0".
+  check() now pads label boxes by 0.025 in and compares a frame's x and y tick labels with each other.
+- Fig. 1: pltlwt from the mean side of its frame.
 
 Draft 12, after STN's review of the Draft 11 renders:
 - Line weights: PLT scales pltlwt, axlwt and symsiz with the frame. From the Draft 11 renders, printed pt is about

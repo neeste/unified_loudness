@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write fig2..fig7 pltfiles for the model of record (Draft 12, 2026-12-04). Loudness (Figs. 2 to 4) is unchanged
+"""Write fig2..fig7 pltfiles for the model of record (Draft 13, 2026-12-04). Loudness (Figs. 2 to 4) is unchanged
 from the frozen model of 2026-12-03; Fig. 5 uses the refit without fiber-group normalization (data/id_record.json =
 adaptation-test/draft8/results/single_group.json, 'both'); Figs. 6 and 7 use the model-of-record AM fit
 (data/am_record.json = draft7/results/fitNODN_c4_v1.json); Fig. 7 adds the Dau et al. (1997b) predictions
@@ -40,7 +40,7 @@ fr = [dict(x0=1.0, y0=1.0, w=2.4, h=1.8, xmin=math.log10(30), xmax=math.log10(30
       dict(x0=4.35, y0=1.0, w=2.4, h=1.8, xmin=20, xmax=110, ymin=-4, ymax=6, title='(b) 1/4-oct noise',
            xannot=tk((30, 50, 70, 90)), yannot=tk((-4, -2, 0, 2, 4, 6)),
            xlabel='level (dB SPL)', ylabel='model-data (dB)',
-           series=[dict(kind='line', lintype=0, pt=0.4, x=[20, 110], y=[0, 0]), dict(kind='line', lintype=0, x=L8, y=list(q_dn)),
+           series=[dict(kind='line', lintype=0, pt=0.55, x=[20, 110], y=[0, 0]), dict(kind='line', lintype=0, x=L8, y=list(q_dn)),
                    dict(kind='line', lintype=2, x=L8, y=list(q_nea))])]
 write(os.path.join(H, 'fig3_mbld.plt'), fr)
 # ---------- Fig. 4: loudness and duration
@@ -67,7 +67,7 @@ fr = [dict(x0=1.0, y0=3.15, w=2.4, h=1.8, xmin=10, xmax=80, ymin=0, ymax=2, titl
       dict(x0=XR, y0=3.15, w=2.4, h=1.8, xmin=10, xmax=80, ymin=0, ymax=2, title='(b) broadband noise', xannot=xy, yannot=tk((0, 0.5, 1, 1.5, 2)),
            xlabel='level (dB SPL)', ylabel='JND (dB)', series=[dict(kind='sym', symbol=1, x=Hl, y=idr['Hn']), dict(kind='line', lintype=0, x=Hl, y=Hm[6:])]),
       dict(x0=1.0, y0=0.6, w=2.4, h=1.8, xmin=math.log10(1.5e-3), xmax=math.log10(3), ymin=0, ymax=6, title='(c) 1 kHz, duration',
-           xannot=logax([0.002, 0.01, 0.1, 1]), yannot=tk((0, 2, 4, 6)), xlabel='duration (s)', ylabel='JND (dB)',
+           xannot=logax([0.002, 0.01, 0.1, 1]), yannot=[(0, None)] + tk((2, 4, 6)), xlabel='duration (s)', ylabel='JND (dB)',
            series=sum([[dict(kind='sym', symbol=k + 1, x=fd, y=list(Fd[:, k])), dict(kind='line', lintype=LT3[k], x=fd, y=list(F[:, k]))] for k in range(3)], [])),
       dict(x0=XR, y0=0.6, w=2.4, h=1.8, xmin=25, xmax=90, ymin=0, ymax=2.5, title='(d) 950 Hz, masking', xannot=tk((30, 45, 60, 75, 90)),
            yannot=tk((0, 0.5, 1, 1.5, 2)) + [(2.5, None)], xlabel='tone level (dB SPL)', ylabel='JND (dB)',

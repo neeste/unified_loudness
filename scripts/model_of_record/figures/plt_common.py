@@ -8,14 +8,17 @@ Here every non-solid line is drawn as separate solid pieces (as in Fig. 8 of Dra
 check() estimates label extents (character width CW per character at lettering CAP) and reports collisions."""
 import numpy as np
 CAP = 0.12
-# PLT scales line weight and symbol size with the frame (STN's Draft 11 renders, 600 dpi, 11-pt lettering:
-# pltlwt 1.5 gave 0.2 pt in 0.75-in frames, 0.5 pt at 1.6 to 1.75 in, 0.6 pt at 1.8 in and 2.2 pt in the 7.2-in
-# Fig. 1 frame, so printed pt is about PT_PER * pltlwt * min(xlen, ylen)). Weights are therefore set per frame.
-PT_PER = 0.20                 # printed pt per unit pltlwt per inch of the smaller frame dimension
+# PLT scales line weight and symbol size with the mean side of the frame. STN's measurements of the Draft 12
+# renders (11-pt lettering): printed pt = 0.194 * pltlwt * (xlen + ylen)/2 fits all nine figures within 1%, and
+# frames (axlwt) print 1.5 times as heavy as plot lines of the same nominal weight.
+PT_PER = 0.194                # printed pt per unit pltlwt per inch of the mean frame side
+AX_FACTOR = 1.5               # printed frame weight / printed line weight at equal nominal weight
 LINE_PT = 0.75                # curves and frames, printed (JASA minimum 0.5 pt)
-SYM_REF, SYM_REF_SIDE = 1.0, 1.8   # symsiz 1.0 in a 1.8-in frame (Figs. 3 to 5 of Draft 11) sets the printed size
-def lwt_for(F, pt=LINE_PT): return round(pt / (PT_PER * min(F['w'], F['h'])), 3)
-def sym_for(F, rel=1.0): return round(rel * SYM_REF * SYM_REF_SIDE / min(F['w'], F['h']), 3)
+SYM_REF, SYM_REF_SIDE = 1.0, 2.1   # symsiz 1.0 in a 2.4 x 1.8 in frame (Figs. 3 to 5) sets the printed size
+def side(F): return (F['w'] + F['h']) / 2
+def lwt_for(F, pt=LINE_PT): return round(pt / (PT_PER * side(F)), 3)
+def axlwt_for(F, pt=LINE_PT): return round(pt / (PT_PER * side(F) * AX_FACTOR), 3)
+def sym_for(F, rel=1.0): return round(rel * SYM_REF * SYM_REF_SIDE / side(F), 3)
 CW = 0.10                                    # estimated advance per character at CAP 0.12 (Fig. 1 render, Draft 10)
 PATTERNS = {2: [(0.09, 1), (0.06, 0)],                                   # dashed
             4: [(0.09, 1), (0.045, 0), (0.015, 1), (0.045, 0)]}          # dash-dot
@@ -65,7 +68,7 @@ def frame(F):
          f"xmin={F['xmin']:g} : xmax={F['xmax']:g} : xcyc=0 : xint=1 : ymin={F['ymin']:g} : ymax={F['ymax']:g} : ycyc=0 : yint=1 : yhor=yes",
          'xannot= ' + _ann(F['xannot'], F.get('xnum', True)),
          'yannot= ' + _ann(F['yannot'], F.get('ynum', True)),
-         'ticdir=in : clip=yes', f'annsiz=-{CAP} : labsiz=-{CAP} : axlwt={lwt_for(F)}',
+         'ticdir=in : clip=yes', f'annsiz=-{CAP} : labsiz=-{CAP} : axlwt={axlwt_for(F)}',
          f"xlabel={F.get('xlabel', '')}", f"ylabel={F.get('ylabel', '')}"]
     for S in F['series']:
         lw = lwt_for(F, S.get('pt', LINE_PT))
@@ -136,6 +139,7 @@ def _boxes(F):
         B.append((xx, c - _tw(F['ylabel']) / 2, xx + CAP, c + _tw(F['ylabel']) / 2, f"ylabel '{F['ylabel']}'"))
     return B
 
+PAD = 0.025                    # labels closer than this are reported as touching
 def check(frames, texts=None, name='', maxw=None):
     msgs = []; allb = []
     for i, F in enumerate(frames):
@@ -167,7 +171,8 @@ def check(frames, texts=None, name='', maxw=None):
                 msgs.append(f'{frames[i].get("title") or i}: {b[4]} overlaps frame {frames[j].get("title") or j}')
     for k, (i, b) in enumerate(allb):
         for (j, c) in allb[k + 1:]:
-            if b[0] < c[2] and b[2] > c[0] and b[1] < c[3] and b[3] > c[1] and not (i == j and b[4].startswith('ytick') and c[4].startswith('ytick')):
+            if (b[0] < c[2] + PAD and b[2] + PAD > c[0] and b[1] < c[3] + PAD and b[3] + PAD > c[1]
+                    and not (i == j and b[4][:5] == c[4][:5] and b[4][:5] in ('ytick', 'xtick'))):
                 msgs.append(f'{frames[i].get("title") or i}: {b[4]} overlaps {frames[j].get("title") or j}: {c[4]}')
     xs = [b[0] for i, b in allb] + [F['x0'] for F in frames]; xe = [b[2] for i, b in allb] + [F['x0'] + F['w'] for F in frames]
     if texts:

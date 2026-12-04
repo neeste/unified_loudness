@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fig. 1 model diagram (model of record, Draft 12) as fig1_model.plt, after RC_src/plt/plots/blockdiagram.plt:
+"""Fig. 1 model diagram (model of record, Draft 13) as fig1_model.plt, after RC_src/plt/plots/blockdiagram.plt:
 no axes, data coordinates in inches, plain boxes and arrows, one lettering size, no fills.
 Draft 11: the shared box is the neural-excitation pattern (rate per CF, before low-pass filtering); a 5-ms lowpass
 gives the loudness channel, which feeds loudness and the fiber groups; the AM branch has its own 300-Hz lowpass.
@@ -9,12 +9,13 @@ import os
 H = os.path.dirname(os.path.abspath(__file__))
 CAP, CW = 0.12, 0.10
 from plt_common import PT_PER, LINE_PT
-LWT = round(LINE_PT / (PT_PER * 7.2), 3)       # same printed weight as the plots (frame 7.2 in high)
+
 LS = 1.7 * CAP                      # line pitch inside a box
 W, G = 1.3, 0.3                     # box width, gap (arrow length)
 X1, BUS = 0.35, 0.12                # first column, bus x
 col = lambda k: X1 + (k - 1) * (W + G)
 XMAX, YMAX = col(5) + W + 0.1, 7.2
+LWT = round(LINE_PT / (PT_PER * (XMAX + YMAX) / 2), 3)   # same printed weight as the plots (mean frame side)
 out = ['; fig1_model.plt  written by make_plt_fig1.py', 'head=0',
        'xaxis=0 : yaxis=0 : taxis=0 : raxis=0',
        f'xllc=0.1 : yllc=0.3 : xlen={XMAX:.2f} : ylen={YMAX} : xmin=0 : xmax={XMAX:.2f} : ymin=0 : ymax={YMAX}',

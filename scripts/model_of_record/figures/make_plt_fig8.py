@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fig. 8 (Draft 12: moved into figures/ and written with plt_common.py, so dashes, line weights and lettering match
+"""Fig. 8 (Draft 13: bottom y labels blank. Draft 12: moved into figures/ and written with plt_common.py, so dashes, line weights and lettering match
 the other figures). Model without fiber-group normalization. Per-CF window-mean rates of the high-SR group
 x1 = u/(1 + u/u_sat) and low-SR group x2 = beta u, and the intensity information per CF, (d ln x/dL)^2 x, as a
 fraction of the total over CF and both groups at that level. 1-kHz tone (top row) and 100-8000 Hz noise (bottom row),
@@ -22,7 +22,7 @@ for row, nm in ((0, 'tone'), (1, 'noise')):
         ser = [dict(kind='line', lintype=LT[il], x=lx, y=lg(M[gx][:, il])) for il in (0, 1)]
         fr.append(dict(x0=x0, y0=y0, w=W, h=Hh, xmin=2, xmax=4, ymin=ylo, ymax=yhi, title=f'({chr(96 + k)})',
                        xannot=xa, xlabel='CF (kHz)' if row == 1 else '', xnum=True,
-                       yannot=[(v, f'{v:g}') for v in np.arange(ylo, yhi + 1e-9, 0.5 if yhi - ylo <= 2 else 1.0)],
+                       yannot=[(v, None if abs(v - ylo) < 1e-9 else f'{v:g}') for v in np.arange(ylo, yhi + 1e-9, 0.5 if yhi - ylo <= 2 else 1.0)],   # bottom label blank: it met the 0.1-kHz label
                        ylabel='log10 rate', series=ser))
     I1, I2 = M['IX1'], M['IX2']; tot = (I1 + I2).sum(0); ser = []
     for il in (0, 1):
@@ -32,5 +32,5 @@ for row, nm in ((0, 'tone'), (1, 'noise')):
     x0, y0 = G[k]; k += 1
     fr.append(dict(x0=x0, y0=y0, w=W, h=Hh, xmin=2, xmax=4, ymin=-6, ymax=0, title=f'({chr(96 + k)})',
                    xannot=xa, xlabel='CF (kHz)' if row == 1 else '', xnum=True,
-                   yannot=[(v, f'{v:g}') for v in range(-6, 1)], ylabel='log10 fraction', series=ser))
+                   yannot=[(v, None if v == -6 else f'{v:g}') for v in range(-6, 1)], ylabel='log10 fraction', series=ser))
 write(os.path.join(H, 'fig8_mechanism.plt'), fr)
