@@ -13,7 +13,8 @@ Draft 13, after STN's measurements of the Draft 12 renders:
 - Frames print 1.5 times as heavy as lines of equal nominal weight, so axlwt = pltlwt/1.5: frames and curves
   both 0.75 pt (LINE_PT). Set AX_FACTOR or call axlwt_for with another pt for heavier frames.
 - Fig. 3(b) zero line 0.55 pt. Symbols: symsiz 1.0 at a 2.1-in mean side (Figs. 3 to 5), scaled for the rest.
-- Fig. 8: bottom y label of each panel blank (it met the 0.1-kHz label); Fig. 5(c) the same for its y "0".
+- Fig. 8: bottom y label of each panel blank (it met the 0.1-kHz label). Fig. 5(c): duration axis in ms (2, 10, 100,
+  1000), so the y "0" is kept.
   check() now pads label boxes by 0.025 in and compares a frame's x and y tick labels with each other.
 - Fig. 1: pltlwt from the mean side of its frame.
 

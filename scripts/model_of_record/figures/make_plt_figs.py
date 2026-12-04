@@ -59,15 +59,15 @@ write(os.path.join(H, 'fig4_duration.plt'), fr)
 idr = dict(D('id_record.json')['both']); _h = D('id_frozen.json')['ps']
 for _k in ('Hl', 'Ht', 'Hn'): idr[_k] = _h[_k]          # Houtsma levels and data (no per-study scale)
 Hl = idr['Hl']; Hm = idr['H']
-fd = [math.log10(v) for v in idr['fd']]; F = np.array(idr['F']); Fd = np.array(idr['Fdata'])
+fd = [math.log10(1000 * v) for v in idr['fd']]; F = np.array(idr['F']); Fd = np.array(idr['Fdata'])   # duration in ms
 vL = idr['vL']; xy = tk((20, 40, 60, 80)); LT3 = (0, 2, 4)
 XR = 4.35
 fr = [dict(x0=1.0, y0=3.15, w=2.4, h=1.8, xmin=10, xmax=80, ymin=0, ymax=2, title='(a) 1-kHz tone', xannot=xy, yannot=tk((0, 0.5, 1, 1.5, 2)),
            xlabel='level (dB SPL)', ylabel='JND (dB)', series=[dict(kind='sym', symbol=1, x=Hl, y=idr['Ht']), dict(kind='line', lintype=0, x=Hl, y=Hm[:6])]),
       dict(x0=XR, y0=3.15, w=2.4, h=1.8, xmin=10, xmax=80, ymin=0, ymax=2, title='(b) broadband noise', xannot=xy, yannot=tk((0, 0.5, 1, 1.5, 2)),
            xlabel='level (dB SPL)', ylabel='JND (dB)', series=[dict(kind='sym', symbol=1, x=Hl, y=idr['Hn']), dict(kind='line', lintype=0, x=Hl, y=Hm[6:])]),
-      dict(x0=1.0, y0=0.6, w=2.4, h=1.8, xmin=math.log10(1.5e-3), xmax=math.log10(3), ymin=0, ymax=6, title='(c) 1 kHz, duration',
-           xannot=logax([0.002, 0.01, 0.1, 1]), yannot=[(0, None)] + tk((2, 4, 6)), xlabel='duration (s)', ylabel='JND (dB)',
+      dict(x0=1.0, y0=0.6, w=2.4, h=1.8, xmin=math.log10(1.5), xmax=math.log10(3000), ymin=0, ymax=6, title='(c) 1 kHz, duration',
+           xannot=logax([2, 10, 100, 1000]), yannot=tk((0, 2, 4, 6)), xlabel='duration (ms)', ylabel='JND (dB)',
            series=sum([[dict(kind='sym', symbol=k + 1, x=fd, y=list(Fd[:, k])), dict(kind='line', lintype=LT3[k], x=fd, y=list(F[:, k]))] for k in range(3)], [])),
       dict(x0=XR, y0=0.6, w=2.4, h=1.8, xmin=25, xmax=90, ymin=0, ymax=2.5, title='(d) 950 Hz, masking', xannot=tk((30, 45, 60, 75, 90)),
            yannot=tk((0, 0.5, 1, 1.5, 2)) + [(2.5, None)], xlabel='tone level (dB SPL)', ylabel='JND (dB)',
