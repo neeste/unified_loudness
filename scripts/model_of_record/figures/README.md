@@ -1,4 +1,4 @@
-# Draft 13 figures (PLT), model of record
+# Draft 14 figures (PLT), model of record
 
 Render on the Mac (PLT 5.16) in a scratch folder:
 
@@ -6,6 +6,14 @@ Render on the Mac (PLT 5.16) in a scratch folder:
     for f in fig1_model fig2_cls fig3_mbld fig4_duration fig5_id fig6_am_train fig7_am_heldout fig8_mechanism figS1_cls_freq; do
       plt -m8 $f.plt | python3 tools/crop_svg.py /dev/stdin $f.svg && python3 tools/svg_to_pdf.py $f.svg $f pt=11; done
     cat plt.log
+
+Draft 14, after STN noted that the axes had no tick marks:
+- PLT's xint/yint is the number of equal tick intervals from min to max. xannot/yannot only place labels. Earlier
+  drafts set xint=1 : yint=1, so every frame (Figs. 2 to 8 and S1) had ticks only at its corners.
+- frame() now sets xint/yint to the interval count when the annotated values fall on an equal grid from min to
+  max (Fig. 2 y, Fig. 4, Fig. 8, S1 y, some y axes of Figs. 3, 5, 6). Otherwise (log axes, offset grids) it draws
+  inward ticks itself at each annotated value, bare ticks included, on both sides of the frame, 0.047 in long
+  (PLT's default length) at the frame's printed weight.
 
 Draft 13, after STN's measurements of the Draft 12 renders:
 - PLT scales weight and symbol size with the mean frame side: printed pt = 0.194 x pltlwt x (xlen + ylen)/2

@@ -1,4 +1,4 @@
-"""Shared PLT frame writer for the manuscript figures (Draft 11).
+"""Shared PLT frame writer for the manuscript figures (Draft 14).
 A frame is a dict: x0, y0 (lower-left, inches), w, h, xmin, xmax, ymin, ymax, xannot, yannot (lists of
 (value, label) with label None for a bare tick), xnum, ynum, xlabel, ylabel, title, title_pos ('tl', 'tr', 'bl',
 'br'), series. A series is a dict: kind 'sym' or 'line', x, y, symbol (1 circle, 2 up-triangle, 3 down-triangle),
@@ -63,13 +63,47 @@ def pieces(x, y, F, lintype, step=0.004):
         if seg: out.append(seg)
     return [s if len(s) > 1 else [s[0], s[0]] for s in out]
 
+TICK = 0.047                  # tick length, inches (PLT's own tick at the default ticsiz)
+
+def _nint(lo, hi, vals):
+    """PLT's xint/yint is the number of equal tick intervals from min to max; xannot only places labels.
+    Return that number when the annotated values are exactly those ticks, else None (ticks drawn here)."""
+    v = sorted(a for a in vals if lo - 1e-9 <= a <= hi + 1e-9)
+    if len(v) < 2: return None
+    d = v[1] - v[0]; n = (hi - lo) / d if d > 0 else 0
+    grid_ok = abs(n - round(n)) < 1e-6 and all(abs((a - lo) / d - round((a - lo) / d)) < 1e-6 for a in v)
+    inner = [a for a in v if lo + 1e-9 < a < hi - 1e-9]
+    return int(round(n)) if grid_ok and len(inner) == int(round(n)) - 1 else None
+
+def _ticks(F, axis, vals):
+    """Inward ticks on both sides of the frame at each value, as solid lines at the frame's printed weight."""
+    out = []
+    if axis == 'x':
+        L = TICK * (F['ymax'] - F['ymin']) / F['h']
+        for a in vals:
+            if F['xmin'] < a < F['xmax']:
+                out += [f"{a:.6g}\t{F['ymin']:.6g}\n{a:.6g}\t{F['ymin'] + L:.6g}\nplot",
+                        f"{a:.6g}\t{F['ymax']:.6g}\n{a:.6g}\t{F['ymax'] - L:.6g}\nplot"]
+    else:
+        L = TICK * (F['xmax'] - F['xmin']) / F['w']
+        for b in vals:
+            if F['ymin'] < b < F['ymax']:
+                out += [f"{F['xmin']:.6g}\t{b:.6g}\n{F['xmin'] + L:.6g}\t{b:.6g}\nplot",
+                        f"{F['xmax']:.6g}\t{b:.6g}\n{F['xmax'] - L:.6g}\t{b:.6g}\nplot"]
+    return out
+
 def frame(F):
+    xv = [v for v, _ in F['xannot']]; yv = [v for v, _ in F['yannot']]
+    nx = _nint(F['xmin'], F['xmax'], xv); ny = _nint(F['ymin'], F['ymax'], yv)
     s = [f"xllc={F['x0']:.3f} : yllc={F['y0']:.3f} : xlen={F['w']:.3f} : ylen={F['h']:.3f}",
-         f"xmin={F['xmin']:g} : xmax={F['xmax']:g} : xcyc=0 : xint=1 : ymin={F['ymin']:g} : ymax={F['ymax']:g} : ycyc=0 : yint=1 : yhor=yes",
+         f"xmin={F['xmin']:g} : xmax={F['xmax']:g} : xcyc=0 : xint={nx or 1} : ymin={F['ymin']:g} : ymax={F['ymax']:g} : ycyc=0 : yint={ny or 1} : yhor=yes",
          'xannot= ' + _ann(F['xannot'], F.get('xnum', True)),
          'yannot= ' + _ann(F['yannot'], F.get('ynum', True)),
          'ticdir=in : clip=yes', f'annsiz=-{CAP} : labsiz=-{CAP} : axlwt={axlwt_for(F)}',
          f"xlabel={F.get('xlabel', '')}", f"ylabel={F.get('ylabel', '')}"]
+    extra = (_ticks(F, 'x', xv) if nx is None else []) + (_ticks(F, 'y', yv) if ny is None else [])
+    if extra:
+        s += [f"pltype=lines : lintype=0 : pltcol=0 : pltlwt={lwt_for(F)}"] + extra
     for S in F['series']:
         lw = lwt_for(F, S.get('pt', LINE_PT))
         if S['kind'] == 'sym':
