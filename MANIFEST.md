@@ -15,3 +15,15 @@ Variant scripts that need the window-mean profiles use scripts/id/id_profiles.m 
 adaptation variants use scripts/am/ad_variants.m with cache_part.m (no vset).
 
 | Table S2 bootstrap CIs (ID, AM) | scripts/id/id_prof_ps2.m (frozen A_sat, w profile), scripts/bootstrap/boot_id.py, scripts/bootstrap/boot_am.py | bootstrap/id_boot.json, bootstrap/am_boot.json (copies in results/bootstrap/) |
+
+## Model of record (Drafts 7 and 8, 2026-12-04): scripts/model_of_record/
+
+| Item | Script | Output |
+|---|---|---|
+| Intensity discrimination, two fiber groups without normalization (Sec. IV B, Fig. 5) | draft7/scripts/id_prof_nodn.m, draft7/scripts/fit_nodn.py, draft7/scripts/nodn_to_ps.py | draft7/results/ |
+| Thresholds in quiet | draft7/scripts/thr_nodn.py | draft7/results/ |
+| AM fit on the model of record (Sec. IV C) | draft7/scripts/s2_nodn.m, draft7/scripts/am_fit_s2.m | draft7/results/ |
+| NEA on the time-averaged rate (Table III) | draft7/scripts/nea_cache_avg.m, draft7/scripts/nea_run_avg.m | draft7/results/ |
+| Per-sample read-out with r fixed at 0.1; r checks (r = 0, 0.05, free) | draft8/scripts/id_prof_nodn.m, fit_nodn.py, rfit.py, r05.py, single.py, hp_info.py, thr_nodn.py | draft8/results/*.json |
+| AM looks and held-out tests (Sec. IV C, Sec. V C) | draft8/scripts/am_fit_s2.m, am_looks_nodn.m, s2_nodn.m, amq.sh | draft8/results/*.json |
+| Fig. 8 (mechanism) | draft8/make_fig8.py from draft8/mech.json | draft8/fig8_mechanism.plt |

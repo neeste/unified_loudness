@@ -1,14 +1,19 @@
-# Reproduction code: divisive normalization, intensity discrimination and amplitude-modulation detection
+# Reproduction code: a compressive auditory front end for loudness, intensity discrimination and amplitude-modulation detection
 
-Shen, Y., and Neely, S. T. "Specific-loudness patterns and neural-excitation fluctuations account for intensity
-discrimination and amplitude-modulation detection" (submitted to J. Acoust. Soc. Am.).
+Shen, Y., and Neely, S. T. "A compressive auditory front end accounts for loudness, intensity discrimination, and
+amplitude-modulation detection" (in preparation for J. Acoust. Soc. Am.).
+
+Model of record (2026-12-04): intensity discrimination uses two fiber groups without divisive normalization, with
+per-sample saturation and a fixed spontaneous-rate term r = 0.1. Its scripts and result files are in
+`scripts/model_of_record/` (see the README there). The scripts elsewhere in this repository reproduce the frozen model
+of 2026-12-03 and the variants reported in the Supplementary Material.
 
 This repository reproduces every number, table and figure of the paper and its Supplementary Material from the frozen
 model of 2026-12-03 (unified loudness model, Version 12).
 
 ## Layout
 - `model/`: the frozen model code (MATLAB/Octave). `model/unified/uni_params.m` holds the default parameters
-  (Table I); `model/reference/v14_250Hz_4kHz_benchmark.json` holds the v14 periphery of Shen and Neely (2025).
+  (Table I); `model/reference/v14_250Hz_4kHz_benchmark.json` holds the v14 periphery of Shen and Neely (2026).
   `model/data/SuppPub2.xlsx` holds the CLS and Leibold et al. (2007) data; `model/data_lit/lit_data.m` the
   digitized intensity-discrimination and AM data.
 - `scripts/`: one script per result, grouped by `loudness/`, `id/` (intensity discrimination), `am/` and `figures/`.
@@ -66,3 +71,6 @@ These files are needed by the scripts but are not in this repository. Place them
 ## License and citation
 The code is released under the MIT License (see LICENSE). Cite the article (Shen and Neely, in preparation) and this repository.
 
+## Related publication
+Shen, Y., and Neely, S. T. (2026). "Compressive peripheral processing and across-channel suppression models of
+loudness bandwidth effects," bioRxiv, https://doi.org/10.64898/2026.11.27.769709.
